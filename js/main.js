@@ -82,7 +82,9 @@ function bind(){
 }
 
 let lastAct=-9;
-function busy(now){if(S.playing||(S.monitor&&IN.src)||R.state!=='idle')return true;for(const id in voices)for(const v of voices[id])if(v.t0<=now+.05&&(!v.ending||v.ending>now))return true;return false}
+// The Dust comp crackle only runs while the pattern plays, a recording runs or the input is monitored.
+// Single pad hits and keyboard notes stay clean, so the noise doesn't sound like a hit added to every note.
+function busy(now){return S.playing||(S.monitor&&IN.src)||R.state!=='idle'}
 function idleCheck(){const now=ctx.currentTime;if(busy(now))lastAct=now;const act=now-lastAct<1.2;if(U.dust&&U.dust.active!==act)U.dust.setActive(act)}
 setInterval(idleCheck,300);
 function frame(){const now=ctx.currentTime;idleCheck();let ch=false;while(SQ.q.length&&SQ.q[0].t<=now){SQ.cur=SQ.q.shift().i;ch=true}if(ch)markStep();
