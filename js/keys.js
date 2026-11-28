@@ -84,8 +84,9 @@ function bindKeys(){
   $('#kInstr').innerHTML=INSTR.map(k=>`<button data-ins="${k.id}">${esc(k.name)}</button>`).join('');
   $('#kInstr').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const k=INSTR.find(k=>k.id===b.dataset.ins);
     const id=pads[S.sel]?firstEmpty():S.sel;if(pads[id]){toast('Every pad is full. Clear one first.');return}
-    pushUndo();const p=mkPad(k.name,k.make());p.root=k.root;pads[id]=p;S.sel=id;S.bank=Math.floor(id/8);
-    toast(`${k.name} is on pad ${padLabel(id)}. Play it on the keyboard.`);renderAll();save()});
+    // Instruments start dry: Dust comp is tuned for drums and turns a note's soft start into a harsh smack.
+    pushUndo();const p=mkPad(k.name,k.make());p.root=k.root;p.fx=false;pads[id]=p;S.sel=id;S.bank=Math.floor(id/8);
+    toast(`${k.name} is on pad ${padLabel(id)}. Play it on the keyboard. It skips the effects; turn on To effects on the Pad tab to add them.`);renderAll();save()});
   $('#kRoot').addEventListener('change',e=>{const p=pads[S.sel];if(!p)return;pushUndo();p.root=+e.target.value;renderSeq();renderKeysHead();save()});
   $('#kDown').onclick=()=>{S.keysOct=Math.max(0,S.keysOct-1);renderKeys();save()};
   $('#kUp').onclick=()=>{S.keysOct=Math.min(7,S.keysOct+1);renderKeys();save()};
