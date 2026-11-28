@@ -3,7 +3,7 @@
 function select(id){if(S.sel===id)return;S.sel=id;renderPads();renderPadPanel();renderLcd();drawWave();updRec()}
 function hit(id,vel=1){select(id);if(pads[id]){trigger(id,0,vel);recordHit(id,vel)}}
 function release(id){const p=pads[id];if(p&&p.mode==='gate')stopPad(id)}
-function showTab(t){for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===t);for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id==='tab-'+t);if(t==='seq')renderSeq()}
+function showTab(t){for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===t);for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id==='tab-'+t);S.tab=t;if(t==='seq')renderSeq();if(t==='keys')renderKeys()}
 function edit(fn){const p=pads[S.sel];if(!p)return;gesture();fn(p);renderPadPanel();renderPads();renderLcd();drawWave();save()}
 
 function bind(){
@@ -53,7 +53,7 @@ function bind(){
   $('#sClear').onclick=()=>{pushUndo();patterns[S.pat]=newPat();renderSeq();save();toast('Pattern cleared. Undo brings it back.')};
   $('#grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pat=patterns[S.pat];
     if(b.dataset.mute){const id=b.dataset.mute;if(pat.mute[id])delete pat.mute[id];else pat.mute[id]=true;renderSeq();save();return}
-    if(b.dataset.c){const[id,i]=b.dataset.c.split(':').map(Number);gesture();const st=pat.steps[id]||(pat.steps[id]=Array(32).fill(0));st[i]=(st[i]+1)%4;b.className=`cell ${st[i]?'v'+st[i]:''} ${Math.floor(i/4)%2?'alt':''} ${SQ.cur===i?'now':''}`;if(st[i]&&pads[id]&&!S.playing){const t=ctx.currentTime;trigger(id,t,velOf(st[i]));if(st[i]===3)trigger(id,t+stepDur()/2,ROLL2)}
+    if(b.dataset.c){const[id,i]=b.dataset.c.split(':').map(Number);gesture();const st=pat.steps[id]||(pat.steps[id]=Array(32).fill(0));st[i]=(st[i]+1)%4;if(!st[i]&&pat.notes&&pat.notes[id])delete pat.notes[id][i];b.className=`cell ${st[i]?'v'+st[i]:''} ${Math.floor(i/4)%2?'alt':''} ${SQ.cur===i?'now':''}`;if(st[i]&&pads[id]&&!S.playing){const t=ctx.currentTime,n=pat.notes&&pat.notes[id]&&pat.notes[id][i],semi=n?n.p:0;trigger(id,t,velOf(st[i]),true,semi,n?Math.min(n.l*stepDur(),1.5):0);if(st[i]===3)trigger(id,t+stepDur()/2,ROLL2,true,semi)}if(S.tab==='keys')renderRoll();
       $('#pats').querySelectorAll('button')[S.pat].classList.toggle('has',hasNotes(pat));save()}});
   $('#sSwing').addEventListener('input',e=>{S.swing=+e.target.value;$('#oSwing').textContent=S.swing+'%';save()});
   $('#sLoose').addEventListener('input',e=>{S.loose=+e.target.value;$('#oLoose').textContent=S.loose+' ms';save()});
@@ -70,13 +70,15 @@ function bind(){
   $('#pjKit').onclick=()=>{pushUndo();const b=loadKit(false);renderAll();save();toast((b.length?`Starter kits loaded into bank${b.length>1?'s':''} ${b.join(' and ')}.`:'')+(b.length<KITS.length?' Banks that had your sounds were left alone.':''))};
   $('#pjNew').onclick=async()=>{if(!await ask('Start a new empty project? All pads and patterns are cleared. You can undo this until you reload the page.','Start new'))return;pushUndo();stopPlay();pads=Array(NP).fill(null);patterns=Array.from({length:8},newPat);S.bank=0;S.sel=0;S.pat=0;renderAll();save()};
   $('#midiOn').onclick=midiOn;
+  bindKeys();
   // keyboard
   const KEYS='qwerasdf';
   addEventListener('keydown',e=>{if(e.target.matches('input[type=text],input[type=number],select,textarea'))return;const k=e.key.toLowerCase();
     if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
     if(e.metaKey||e.ctrlKey||e.altKey)return;if(k===' '){e.preventDefault();if(!e.repeat)(S.playing?stopPlay():startPlay());return}
+    if(S.tab==='keys'&&keysKey(e,true))return;
     if(e.repeat)return;const i=KEYS.indexOf(k);if(i>=0)hit(S.bank*8+i)});
-  addEventListener('keyup',e=>{if(e.key===' '&&!e.target.matches('input,select,textarea'))e.preventDefault();const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)release(S.bank*8+i)});
+  addEventListener('keyup',e=>{if(e.key===' '&&!e.target.matches('input,select,textarea'))e.preventDefault();if(keysKey(e,false))return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)release(S.bank*8+i)});
 }
 
 let lastAct=-9;

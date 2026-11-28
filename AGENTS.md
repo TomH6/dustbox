@@ -39,7 +39,7 @@ node tools/seq-test.js            # options: --pattern 2, --bpm 100, --bars 8, -
 | `js/ui.js` | Undo/redo, `toast`, `ask`, and rendering of pads, the pad panel and the LCD |
 | `js/waveform.js` | Waveform drawing, the playhead and start/end dragging |
 | `js/files.js` | Loading audio files onto pads |
-| `js/sequencer.js` | The scheduler (lookahead), swing, rolls, live recording and grid rendering. Step values: 1 = hit, 2 = soft hit, 3 = roll (two 32nd-note hits in one step). |
+| `js/sequencer.js` | The scheduler (lookahead), swing, rolls, live recording and grid rendering. Step values: 1 = hit, 2 = soft hit, 3 = roll (two 32nd-note hits in one step). A step can also carry a note: `pattern.notes[padId][step] = {p, l}`, with `p` in semitones from the pad's root and `l` its length in steps. |
 | `js/fx-panel.js` | The Effects tab UI |
 | `js/input.js` | Sound-card input, channel routing, monitoring and the meter |
 | `js/recording.js` | Record input, Resample and Bounce pattern |
@@ -47,7 +47,8 @@ node tools/seq-test.js            # options: --pattern 2, --bpm 100, --bars 8, -
 | `js/export.js` | WAV encoding and downloads |
 | `js/storage.js` | Autosave and loading from IndexedDB |
 | `js/kit.js` | The kit engine: synthesis helpers (`synth`, `bp`, `mf`), `beat()` for building patterns, the kit list (`addKit`, `KITS`) and `loadKit()` |
-| `kits/*.js` | The kits themselves, one per file (see below). Loaded right after `js/kit.js`. |
+| `kits/*.js` | The kits themselves, one per file (see below), and `kits/instruments.js`. Loaded right after `js/kit.js`. |
+| `js/keys.js` | The Keys tab: the on-screen and computer keyboard, playing the selected pad at any pitch, step write, live note recording and the piano roll |
 | `js/midi.js` | MIDI input |
 | `js/main.js` | Pad interaction, event bindings, the frame loop and startup. Always last. |
 
@@ -66,6 +67,12 @@ The sampler code lives in `js/`, and the sounds live in `kits/`. Each kit file s
 |---|---|
 | `kits/starter.js` | The starter kit on bank A, pattern 1 |
 | `kits/gfunk-808.js` | A G-funk kit with 808-style drums on bank B, pattern 2 |
+
+## Instruments and notes
+
+`kits/instruments.js` defines the instruments on the Keys tab with `addInstrument({id, name, root, make})`. `root` is the MIDI note the sound is made at (60 = C4), and `make()` returns the AudioBuffer. Putting an instrument on a pad sets the pad's `root`. Samples without a `root` count as C4, and the user can change it with "Pad's note".
+
+`trigger(id, when, vel, seq, semi, dur, poly)` plays a pad `semi` semitones from its root. `dur` releases it after that many seconds, and `poly` keeps the pad's other voices playing, which the keyboard uses for chords. It returns the voice, which `releaseVoice()` fades out.
 
 To add a kit, make a new file in `kits/`, give it a free bank and pattern, and add a `<script>` tag for it after the other kits in `index.html`.
 

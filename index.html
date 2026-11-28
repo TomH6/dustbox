@@ -41,7 +41,7 @@
 
 <section aria-label="Controls">
   <nav class="tabs" id="tabs">
-    <button data-tab="pad" class="on">Pad</button><button data-tab="fx">Effects</button><button data-tab="seq">Sequencer</button><button data-tab="in">Input</button><button data-tab="proj">Project</button>
+    <button data-tab="pad" class="on">Pad</button><button data-tab="fx">Effects</button><button data-tab="seq">Sequencer</button><button data-tab="keys">Keys</button><button data-tab="in">Input</button><button data-tab="proj">Project</button>
   </nav>
 
   <div class="panel on" id="tab-pad">
@@ -75,6 +75,20 @@
     <div class="ctl"><label for="sSwing">Swing</label><input id="sSwing" type="range" min="50" max="75" step="1"><output id="oSwing"></output></div>
     <div class="ctl"><label for="sLoose">Loose</label><input id="sLoose" type="range" min="0" max="30" step="1"><output id="oLoose"></output></div>
     <p class="note">Tap a step once for a full hit, again for a soft hit, a third time for a roll (two quick hits), and a fourth time to clear it. Tap a pad name to mute that row. With Rec on, the pads you play are written into the pattern. Rows show the bank on screen.</p>
+  </div>
+
+  <div class="panel" id="tab-keys">
+    <div class="hd"><h3 id="kPad" class="kpad"></h3><label class="lab">Pad’s note <select id="kRoot" aria-label="The note this pad sounds at"></select></label></div>
+    <p class="note">The keyboard plays the selected pad at any pitch. Tap an instrument to put a playable sound on a pad, or play your own samples. Set “Pad’s note” to the note your sample is in, so the keys match.</p>
+    <div class="row" id="kInstr"></div>
+    <div class="row"><button id="kDown" aria-label="Octave down">−</button><span id="kOct" class="lab"></span><button id="kUp" aria-label="Octave up">+</button><button id="kMidi">MIDI keyboard plays notes</button></div>
+    <div class="kb" id="kb"></div>
+    <p class="note">On a computer keyboard, A W S E D F T G Y H U J K play from C, and Z and X change the octave.</p>
+    <div class="card"><div class="hd"><h3>Write a melody</h3></div>
+      <div class="row"><button id="swOn">Step write</button><select id="swLen" aria-label="Note length"><option value="1">1/16 note</option><option value="2">1/8 note</option><option value="4">1/4 note</option><option value="8">1/2 note</option><option value="16">Whole note</option></select><button id="swRest">Rest</button><button id="swBack">Back</button><button id="swHome">To start</button><button id="swClear">Clear this pad’s notes</button></div>
+      <canvas id="roll" class="roll" aria-label="The selected pad’s notes in this pattern"></canvas>
+      <p class="note" id="swNote"></p>
+      <p class="note">Notes go into the pattern shown on the Sequencer tab, on the selected pad’s row, and play back with everything else. One note per step per pad, so for chords use one pad per voice.</p></div>
   </div>
 
   <div class="panel" id="tab-in">
@@ -121,6 +135,8 @@
 <script src="js/kit.js"></script>
 <script src="kits/starter.js"></script>
 <script src="kits/gfunk-808.js"></script>
+<script src="kits/instruments.js"></script>
+<script src="js/keys.js"></script>
 <script src="js/midi.js"></script>
 <script src="js/main.js"></script>
 </body>
