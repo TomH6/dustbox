@@ -9,20 +9,25 @@ function getBuf(p){if(!p.reverse)return qBuf(p);let c=QC.get(p.orig);if(!c){c={}
 const rateOf=p=>p.rate*Math.pow(2,p.pitch/12);
 const regionSec=p=>(p.end-p.start)*p.orig.duration;
 const voices={};
-function trigger(id,when,vel=1,seq=false){
-  const p=pads[id];if(!p)return;if(ctx.state!=='running')ctx.resume();
+// semi: semitones up or down from the pad's own note. dur: seconds before the note is released (0 = play to the end).
+// poly: don't cut off this pad's other voices (for chords on the keyboard). Returns the new voice, so a caller can release it.
+function trigger(id,when,vel=1,seq=false,semi=0,dur=0,poly=false){
+  const p=pads[id];if(!p)return null;if(ctx.state!=='running')ctx.resume();
   const now=ctx.currentTime,t=Math.max(when||now,now),vs=voices[id]||(voices[id]=[]);
-  if(!seq&&p.loop&&p.mode==='oneshot'&&vs.some(v=>!v.ending)){stopPad(id,now);return}
-  stopPad(id,t);
+  if(!seq&&p.loop&&p.mode==='oneshot'&&vs.some(v=>!v.ending)){stopPad(id,now);return null}
+  if(!poly)stopPad(id,t);
   const b=getBuf(p),D=b.duration;let s=p.start*D,e=p.end*D;if(p.reverse){const s2=D-e;e=D-s;s=s2}
-  if(e-s<.002)return;
-  const src=ctx.createBufferSource();src.buffer=b;const r=rateOf(p);src.playbackRate.value=r;
+  if(e-s<.002)return null;
+  const src=ctx.createBufferSource();src.buffer=b;const r=rateOf(p)*Math.pow(2,semi/12);src.playbackRate.value=r;
   const g=G(0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p.vol*vel,t+.003);
   src.connect(g).connect(p.fx?fxIn:dry);
   if(p.loop){src.loop=true;src.loopStart=s;src.loopEnd=e;src.start(t,s)}else src.start(t,s,e-s);
   const v={src,g,t0:t,s,e,r,loop:p.loop,rev:p.reverse,D,ending:0};vs.push(v);
   src.onended=()=>{const i=vs.indexOf(v);if(i>=0)vs.splice(i,1)};
-  flash(id,t-now)}
+  if(dur)releaseVoice(v,t+dur);
+  flash(id,t-now);return v}
+// Fades one voice out from time t, like letting go of a key.
+function releaseVoice(v,t){if(!v)return;t=Math.max(t==null?ctx.currentTime:t,v.t0+.005);if(v.ending&&v.ending<=t)return;v.ending=t;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.04);v.src.stop(t+.4)}catch(e){}}
 function stopPad(id,t){const vs=voices[id];if(!vs)return;t=t==null?ctx.currentTime:t;for(const v of vs){if(v.ending&&v.ending<=t)continue;v.ending=t;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.006);v.src.stop(t+.05)}catch(e){}}}
 function stopAll(){for(const id in voices)stopPad(+id)}
 const padEls=[];

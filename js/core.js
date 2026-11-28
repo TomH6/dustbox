@@ -12,11 +12,13 @@ const SR=ctx.sampleRate;
 const inClaude=!!(window.claude&&window.claude.use);
 
 let pads=Array(NP).fill(null);
-const newPat=()=>({len:16,steps:{},mute:{}});
+// A pattern: steps[padId] = 32 step values (1 hit, 2 soft, 3 roll); notes[padId][step] = {p: semitones from the pad's root, l: length in steps}.
+const newPat=()=>({len:16,steps:{},mute:{},notes:{}});
 let patterns=Array.from({length:8},newPat);
 const S={bank:0,sel:0,pat:0,nextPat:null,bpm:90,swing:56,loose:0,playing:false,rec:false,metro:false,page:0,master:.85,zoom:false,
   chopN:8,chopMode:'equal',chopBank:1,auto:false,thr:.04,monitor:false,monFx:true,inCh:'1',inGain:1,
-  chain:['filter','iso','crush','dust','delay','verb']};
+  chain:['filter','iso','crush','dust','delay','verb'],
+  keysOct:3,keysMidi:false,sw:false,swPos:0,swLen:2,tab:'pad'};
 let bufSeq=0;
 const tagBuf=b=>{if(!b._id)b._id='b'+Date.now().toString(36)+(bufSeq++);return b};
 

@@ -26,3 +26,7 @@ function loadKit(fresh){const done=[];
     k.pads().forEach((p,i)=>pads[b+i]=p);if(fresh||!hasNotes(patterns[k.pattern]))patterns[k.pattern]=k.beat();done.push(BANKS[k.bank])}
   if(fresh){S.bpm=86;S.swing=58;S.loose=6;S.chopBank=Math.min(7,Math.max(0,...KITS.map(k=>k.bank))+1);U.dust.on=true;U.verb.on=true}
   retempo(true);S.bank=0;S.sel=0;return done}
+// Instruments are single pitched notes for the Keys tab: {id, name, root (MIDI note it is recorded at), make()}.
+// make() returns the AudioBuffer. kits/instruments.js adds them.
+const INSTR=[];
+function addInstrument(k){INSTR.push(k)}

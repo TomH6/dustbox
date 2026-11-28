@@ -9,6 +9,7 @@ An 8-pad phrase sampler that runs in the browser, inspired by the Boss SP-303 Dr
 - Fit loops to tempo, and chop samples equally or on hits
 - Effects chain: Filter + drive, Isolator, Bit crusher, Dust comp (vinyl-style squash, crackle and wow), Tape echo, Reverb
 - Step sequencer: 8 patterns, swing, loose timing, rolls, live recording, and a metronome
+- Keys tab: play any pad on a keyboard (on screen, computer keys or MIDI), six synthesized instruments, and melodies written step by step or recorded live into patterns
 - Two built-in kits: a starter kit, and a G-funk kit with 808-style drums
 - Resample, and bounce a pattern to a pad
 - Undo/redo, WAV export, MIDI input (notes 36–43), and autosave in the browser

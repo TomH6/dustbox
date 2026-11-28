@@ -39,10 +39,10 @@ function renderPadPanel(){const p=pads[S.sel];$('#pEmpty').hidden=!!p;$('#pBody'
 function renderLcd(){const p=pads[S.sel];$('#lPad').textContent=padLabel(S.sel);$('#lName').textContent=p?p.name:'Empty';
   $('#lRight').textContent=`${(+S.bpm).toFixed(1).replace(/\.0$/,'')} BPM · Pattern ${S.pat+1}${S.nextPat!=null?' → '+(S.nextPat+1):''}`;
   $('#lInfo').textContent=p?`${(regionSec(p)/rateOf(p)).toFixed(2)} s · ${p.mode==='gate'?'Gate':'One-shot'}${p.loop?' loop':''} · ${{std:'Standard',long:'Long',lofi:'Lo-fi'}[p.quality]}`:'Load, drop or record a sound';
-  recStat()}
+  recStat();if(S.tab==='keys')renderKeysHead()}
 function recStat(){const el=$('#lStat');let t='',r=true;
   if(R.state==='armed')t='Armed: waiting for signal';else if(R.state==='rec')t=`● Rec ${padLabel(R.target)}  ${(R.n/SR).toFixed(1)} s`;
   else if(R.state==='bounce'){const d=R.t0-ctx.currentTime;t=d>0?`Bounce starts in ${d.toFixed(1)} s`:`● Bouncing ${padLabel(R.target)}`}
   else{t=S.rec?'Pattern rec on':(S.playing?'Playing':'Ready');r=S.rec}
   el.textContent=t;el.classList.toggle('r',r&&t!=='Ready')}
-function renderAll(){renderPads();renderPadPanel();renderLcd();drawWave();renderSeq();renderFx();renderIn();updUndo()}
+function renderAll(){renderPads();renderPadPanel();renderLcd();drawWave();renderSeq();renderFx();renderIn();updUndo();if(S.tab==='keys')renderKeys()}
