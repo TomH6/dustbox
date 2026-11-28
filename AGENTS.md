@@ -78,6 +78,7 @@ To add a kit, make a new file in `kits/`, give it a free bank and pattern, and a
 
 ## Rules that keep things working
 
+- **Cache:** every script and the stylesheet in `index.html` end in `?v=` and a number. If your change touches `js/`, `kits/` or `css/`, run `./tools/bump.sh` once, so browsers load the new files instead of mixing them with cached old ones. The check fails if you forget, and when you add a `<script>` tag, give it the same `?v=` as the others.
 - **Undo:** call `pushUndo()` before any destructive change (load, record, chop, clear). For slider-style edits, call `gesture()`, which groups changes made within 0.8 s into one undo step.
 - **Saving:** call `save()` after any change to the project. It is debounced. If you add a field to a pad, a pattern or `S`, make sure `doSave()` and `loadProject()` in `storage.js` keep it, and that older saved projects without the field still load.
 - **User text:** file names and pad names come from users. Escape them with `esc()` before putting them in HTML, or set them with `textContent`.
